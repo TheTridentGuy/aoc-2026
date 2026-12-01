@@ -1,4 +1,7 @@
 import time
+from math import *
+from itertools import *
+from collections import *
 
 TEST_INPUT = """"""
 with open("input.txt", "r") as f:
