@@ -1,4 +1,5 @@
 import time
+from math import *
 from itertools import *
 from collections import *
 
@@ -14,8 +15,7 @@ input_ = FULL_INPUT
 
 counter = Counter(input_.split("\n"))
 sorted_ = sorted([*counter.items()], key=lambda x: x[1])
-print(sorted_[:4])
-print(588*212*525)
+result = prod([int(x[0]) for x in sorted_[:3]])
 
 ##############
 # CODE ABOVE #

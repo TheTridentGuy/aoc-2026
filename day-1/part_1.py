@@ -1,4 +1,5 @@
 import time
+from math import *
 from itertools import *
 from collections import *
 
@@ -13,8 +14,7 @@ input_ = FULL_INPUT
 ##############
 
 counter = Counter(input_.split("\n"))
-print(counter.most_common(3))
-print(444*185*615)
+result = prod([int(x[0]) for x in counter.most_common(3)])
 
 ##############
 # CODE ABOVE #
