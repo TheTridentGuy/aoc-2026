@@ -13,8 +13,8 @@ i = FULL_INPUT
 # CODE BELOW #
 ##############
 
-c = Counter(i)
-r = sum(c.values())*6 - len(c.values())
+c = Counter(i).values()
+r = sum(c)*6 - len(c)
 
 ##############
 # CODE ABOVE #
