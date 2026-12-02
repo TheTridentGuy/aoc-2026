@@ -6,9 +6,9 @@ from collections import *
 TEST_INPUT = """"""
 with open("input.txt", "r") as f:
     FULL_INPUT = f.read()
-result = None
+r = 0
 aoc_time_start = time.perf_counter()
-input_ = FULL_INPUT
+i = FULL_INPUT
 ##############
 # CODE BELOW #
 ##############
@@ -19,5 +19,5 @@ input_ = FULL_INPUT
 # CODE ABOVE #
 ##############
 print()
-print(result)
+print(r)
 print(f"execution time: {(time.perf_counter()-aoc_time_start)*1000:.2f}ms")
