@@ -23,7 +23,7 @@ for y in range(len(i)):
                     if i[y][x+offset] == "#" and i[y+offset][x] == "#" and i[y+offset][x+offset] == "#":
                         r += 1
                 except IndexError:
-                    ...
+                    break
                 offset += 1
 
 ##############

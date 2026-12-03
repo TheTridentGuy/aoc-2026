@@ -27,7 +27,7 @@ for y in range(len(i)):
                     if i[y][x+offset] == "#" and i[y+offset][x] == "#" and i[y+offset][x+offset] == "#":
                         r += 1
                 except IndexError:
-                    ...
+                    break
                 offset += 1
 
 for y in range(len(i)):
@@ -45,7 +45,7 @@ for y in range(len(i)):
                         if i[y1][x1] == "#" and i[y2][x2] == "#" and i[y3][x3] == "#":
                             r += 1
                     except IndexError:
-                        ...
+                        break
                     y_offset += 1
                 x_offset += 1
 
