@@ -22,12 +22,9 @@ for y in range(len(i)):
     for x in range(len(i[0])):
         if i[y][x] == "#":
             offset = 1
-            while x+offset < len(i[0]):
-                try:
-                    if i[y][x+offset] == "#" and i[y+offset][x] == "#" and i[y+offset][x+offset] == "#":
-                        r += 1
-                except IndexError:
-                    break
+            while x+offset < len(i[0]) and y+offset < len(i):
+                if i[y][x+offset] == "#" and i[y+offset][x] == "#" and i[y+offset][x+offset] == "#":
+                    r += 1
                 offset += 1
 
 for y in range(len(i)):
