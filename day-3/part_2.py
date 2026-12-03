@@ -17,7 +17,6 @@ i = FULL_INPUT
 # CODE BELOW #
 ##############
 
-
 i = [list(x) for x in i.split("\n")]
 for y in range(len(i)):
     for x in range(len(i[0])):
