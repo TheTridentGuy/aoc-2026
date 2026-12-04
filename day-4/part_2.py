@@ -29,17 +29,12 @@ def check(guess, code):
 
 barcodes = [i.replace("\n", "")]
 for code in barcodes:
-    found = False
-    for i in range(1, len(code)):
+    for i in range(1, len(code)+1):
         guess = code[:i]
         if g:= check(guess, code):
             r += len(guess)
             print(code, "can be done with", g)
-            found = True
             break
-    if not found:
-        r+= len(code)
-
 
 ##############
 # CODE ABOVE #
