@@ -25,15 +25,14 @@ def check(guess, code):
             guess[i % len(guess)] = code[i]
         if not code[i] == "?" and not guess[i % len(guess)] == code[i]:
             return False
-    return "".join(guess)
+    return True
 
 barcodes = [i.replace("\n", "")]
 for code in barcodes:
     for i in range(1, len(code)+1):
         guess = code[:i]
-        if g:= check(guess, code):
+        if check(guess, code):
             r += len(guess)
-            print(code, "can be done with", g)
             break
 
 ##############
