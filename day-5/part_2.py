@@ -28,9 +28,9 @@ def press_button(j, button):
     except ValueError:
         ...
     if button[0] == "/":
-        j = j // int(button[1:])
+        j //= int(button[1:])
     elif button[0] == "*":
-        j = j * int(button[1:])
+        j *= int(button[1:])
     elif button[1] == "-":
         j = int(str(j).replace(button[0], button[-1]))
     elif button[0] == "o":

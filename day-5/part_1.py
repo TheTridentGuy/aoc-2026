@@ -15,40 +15,38 @@ i = FULL_INPUT
 ##############
 
 i = i.split(" ")
-presses = []
-for a in i:
-    for b in i:
-        for c in i:
-            presses.append((a,b,c))
+presses = [(a, b, c) for a in i for b in i for c in i]
 found = set()
+
+def press_button(j, button):
+    button = button[1:-1]
+    try:
+        j = int(str(j) + button)
+        return j
+    except ValueError:
+        ...
+    if button[0] == "/":
+        j //= int(button[1:])
+    elif button[0] == "*":
+        j *= int(button[1:])
+    elif button[1] == "-":
+        j = int(str(j).replace(button[0], button[-1]))
+    elif button[0] == "o":
+        j = int(oct(j)[2:])
+    elif button[0] == "b":
+        if len(str(j)) == 1:
+            return 0
+        j = int(str(j)[:-1])
+    else:
+        assert False
+    return j
+
 for press in presses:
     j = 0
     for button in press:
-        button = button[1:-1]
-        try:
-            j = int(str(j)+button)
-            continue
-        except ValueError:
-            ...
-        if button[0] == "/":
-            j = j // int(button[1:])
-        elif button[0] == "*":
-            j = j * int(button[1:])
-        elif button[1] == "-":
-            j = int(str(j).replace(button[0], button[-1]))
-        elif button[0] == "o":
-            j = int(oct(j)[2:])
-        elif button[0] == "b":
-            if len(str(j)) == 1:
-                j = 0
-                continue
-            j = int(str(j)[:-1])
-        else:
-            assert False
+        j = press_button(j, button)
     found.add(j)
-r= sum([x for x in found])
-
-
+r = sum([x for x in found])
 
 ##############
 # CODE ABOVE #
