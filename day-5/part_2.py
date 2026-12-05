@@ -19,39 +19,38 @@ sys.setrecursionlimit(10**6)
 
 i = i.split(" ")
 found = set()
-i = ["[*2]", "[1->9]"]
-def recursive(k, string=[]):
-    print(string, k)
-    if k in found or len(str(k)) > 4:
-        print("break")
-        return
-    found.add(k)
-    for button in i:
-        j = int(k)
-        button = button[1:-1]
-        try:
-            j = int(str(j) + button)
-        except ValueError:
-            if button[0] == "/":
-                j = j // int(button[1:])
-            elif button[0] == "*":
-                j = j * int(button[1:])
-            elif button[1] == "-":
-                j = int(str(j).replace(button[0], button[-1]))
-            elif button[0] == "o":
-                j = int(oct(j)[2:])
-            elif button[0] == "b":
-                if len(str(j)) == 1:
-                    j = 0
-                else:
-                    j = int(str(j)[:-1])
-            else:
-                assert False
-        string.append(button)
-        recursive(j, string)
 
-recursive(128)
-print(found)
+def press_button(j, button):
+    button = button[1:-1]
+    try:
+        j = int(str(j) + button)
+        return j
+    except ValueError:
+        ...
+    if button[0] == "/":
+        j = j // int(button[1:])
+    elif button[0] == "*":
+        j = j * int(button[1:])
+    elif button[1] == "-":
+        j = int(str(j).replace(button[0], button[-1]))
+    elif button[0] == "o":
+        j = int(oct(j)[2:])
+    elif button[0] == "b":
+        if len(str(j)) == 1:
+            return 0
+        j = int(str(j)[:-1])
+    else:
+        assert False
+    return j
+
+def recursive(j):
+    if j in found or j > 9999:
+        return
+    found.add(j)
+    for button in i:
+        recursive(press_button(j, button))
+
+recursive(0)
 r = sum([x for x in found])
 
 ##############
