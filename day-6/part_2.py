@@ -27,6 +27,7 @@ lengths = dict(nx.all_pairs_shortest_path_length(graph))
 print(f"Distance from node 1 to node 2026: {lengths[1][2026]}")
 print(f"Distance from node 2 to node 2026: {lengths[2][2026]}")
 print(f"Distance from node 3 to node 2026: {lengths[3][2026]}")
+# https://www.desmos.com/calculator/rihmbeoqcq
 
 ##############
 # CODE ABOVE #
