@@ -44,10 +44,14 @@ def attempt_resolve_position(line):
     return False
 
 queue = deque(i)
-while len(queue) > 558: # found that number by seeing where it got stuck
+iterations_since_update = 0
+while iterations_since_update < len(queue):
     line = queue.popleft()
     if not attempt_resolve_position(line):
         queue.append(line)
+        iterations_since_update += 1
+    else:
+        iterations_since_update = 0
 
 print(positions["SHOVEL"])
 
