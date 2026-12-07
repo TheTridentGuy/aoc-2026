@@ -58,8 +58,8 @@ for line in i:
 
 x_solver.add(*x_eqs)
 y_solver.add(*y_eqs)
-print(x_solver.check())
-print(y_solver.check())
+x_solver.check()
+y_solver.check()
 print(f"{x_solver.model().eval(get_variable("X_x"))},{y_solver.model().eval(get_variable("X_y"))}")
 
 ##############
