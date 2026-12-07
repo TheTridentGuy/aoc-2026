@@ -52,7 +52,7 @@ for line in i:
     else:
         reference_x = get_variable(f"{line[-1]}_x")
         reference_y = get_variable(f"{line[-1]}_y")
-        x_offset, y_offset = [int(x) for x in line[2].split(",")]
+        x_offset, y_offset = map(int, line[2].split(","))
         x_eqs.append(node_x == (reference_x + x_offset))
         y_eqs.append(node_y == (reference_y + y_offset))
 
