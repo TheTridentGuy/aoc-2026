@@ -53,7 +53,7 @@ while iterations_since_update < len(queue):
     else:
         iterations_since_update = 0
 
-print(positions["SHOVEL"])
+print(str(positions["SHOVEL"]).replace(" ", "")[1:-1])
 
 ##############
 # CODE ABOVE #

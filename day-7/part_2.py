@@ -23,8 +23,6 @@ i = FULL_INPUT
 from z3 import *
 x_solver = Solver()
 y_solver = Solver()
-x_eqs = []
-y_eqs = []
 
 variables = {}
 def get_variable(name):
@@ -40,24 +38,22 @@ for line in i:
     node_y = get_variable(f"{node}_y")
     if line[2] == "at":
         x, y = [int(j) for j in line[-1].split(",")]
-        x_eqs.append(node_x == x)
-        y_eqs.append(node_y == y)
+        x_solver.add(node_x == x)
+        y_solver.add(node_y == y)
     elif line[2] == "between":
         node_a_x = get_variable(f"{line[-3]}_x")
         node_a_y = get_variable(f"{line[-3]}_y")
         node_c_x = get_variable(f"{line[-1]}_x")
         node_c_y = get_variable(f"{line[-1]}_y")
-        x_eqs.append(node_x == (node_c_x + (node_a_x - node_c_x) / 2))
-        y_eqs.append(node_y == (node_c_y + (node_a_y - node_c_y) / 2))
+        x_solver.add(node_x == (node_c_x + (node_a_x - node_c_x) / 2))
+        y_solver.add(node_y == (node_c_y + (node_a_y - node_c_y) / 2))
     else:
         reference_x = get_variable(f"{line[-1]}_x")
         reference_y = get_variable(f"{line[-1]}_y")
         x_offset, y_offset = map(int, line[2].split(","))
-        x_eqs.append(node_x == (reference_x + x_offset))
-        y_eqs.append(node_y == (reference_y + y_offset))
+        x_solver.add(node_x == (reference_x + x_offset))
+        y_solver.add(node_y == (reference_y + y_offset))
 
-x_solver.add(*x_eqs)
-y_solver.add(*y_eqs)
 x_solver.check()
 y_solver.check()
 print(f"{x_solver.model().eval(get_variable("X_x"))},{y_solver.model().eval(get_variable("X_y"))}")
