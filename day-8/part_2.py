@@ -18,7 +18,7 @@ i = FULL_INPUT
 i = i.split("\n")
 seed = list(i[0].split(" ")[-1])
 seed_len = len(seed)
-start = int(i[1].split(" ")[-1]) + 100000000000000
+start = int(i[1].split(" ")[-1]) + 100_000_000_000_000
 length = int(i[2].split(" ")[-1])
 
 def recursive_char_at(position):
