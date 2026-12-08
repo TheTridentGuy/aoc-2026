@@ -21,9 +21,6 @@ seed_len = len(seed)
 start = int(i[1].split(" ")[-1]) + 100000000000000
 length = int(i[2].split(" ")[-1])
 
-import sys
-sys.setrecursionlimit(10**9)
-
 def recursive_char_at(position):
     if position <= len(seed):
         return seed[position - 1]
