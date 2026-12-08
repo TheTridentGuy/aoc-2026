@@ -37,7 +37,6 @@ def recursive_char_at(position):
     previous_position = last_complete_step + position_in_current_step_unreversed + 1
     return recursive_char_at(previous_position)
 
-print(length)
 print("".join([recursive_char_at(x) for x in range(start, start + length)]))
 
 ##############
