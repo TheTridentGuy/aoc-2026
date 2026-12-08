@@ -14,18 +14,14 @@ i = FULL_INPUT
 ##############
 
 i = i.split("\n")
-seed = i[0].split(" ")[-1]
+seed = list(i[0].split(" ")[-1])
 start = int(i[1].split(" ")[-1])
 length = int(i[2].split(" ")[-1])
 
-def algorithm(seed):
-    j = 1
-    while len(seed) < start + length:
-        seed.extend(seed[j-1:(2*j) - 1][::-1])
-        j += 1
-    return seed
-
-seed = algorithm(list(seed))
+j = 1
+while len(seed) < start + length:
+    seed.extend(seed[j-1:(2*j) - 1][::-1])
+    j += 1
 
 print("".join(seed[start-1:start+length-1]))
 
