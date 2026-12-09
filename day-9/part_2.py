@@ -5,29 +5,32 @@ from itertools import *
 from collections import *
 from pprint import pp
 
-TEST_INPUT = """...#..
-......
-F...F.
-L..7..
-......
-...#.."""
+TEST_INPUT = """..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+.........."""
 with open("input.txt", "r") as f:
     FULL_INPUT = f.read()
 r = 0
 aoc_time_start = time.perf_counter()
-i = TEST_INPUT
+i = FULL_INPUT
 ##############
 # CODE BELOW #
 ##############
 
-from copy import deepcopy
 import sys
 sys.setrecursionlimit(20_000)
 
 grid = [list(j) for j in i.split("\n")]
-
 y_size = len(grid)
 x_size = len(grid[0])
+neighbors = list([[{(-1, 0), (0, -1), (0, 1), (1, 0)} for x in range(x_size)] for y in range(y_size)])
 
 connects = {
     # above
@@ -53,13 +56,13 @@ if_this_connects_this_could_be = {
 
 doesnt_connect = {
     # above
-    (-1, 0): {"7", "F", "-"},
+    (-1, 0): {"L", "J", "-"},
     # left
-    (0, -1): {"L", "F", "|"},
+    (0, -1): {"J", "7", "|"},
     # right
-    (0, 1): {"J", "7", "|"},
+    (0, 1): {"L", "F", "|"},
     # below
-    (1, 0): {"L", "J", "-"}
+    (1, 0): {"7", "F", "-"}
 }
 
 prices = {
@@ -80,26 +83,38 @@ places_to_go = {
     "J": {(0, -1), (-1, 0)}
 }
 
-def can_match(y, x, offset, grid):
-    y, x = y + offset[0], x + offset[1]
-    if not (x < 0 or x >= x_size or y < 0 or y >= y_size):
-        if grid[y][x] == ".":
-            return {"F", "L", "7", "J", "-", "|"}
-        elif not grid[y][x] in connects[offset]:
-            return doesnt_connect[offset]
-        return if_this_connects_this_could_be[offset]
-    return doesnt_connect[offset]
+def recursive_find_end(y, x, visited):
+    if grid[y][x] == ".":
+        return y, x
+    visited.add((y, x))
+    places = places_to_go[grid[y][x]]
+    for place in places:
+        if not (y+place[0], x+place[1]) in visited:
+            next_y, next_x = y+place[0], x+place[1]
+    return recursive_find_end(next_y, next_x, visited)
 
-def get_candidates(y, x, grid):
-    return reduce(lambda a, b: a & b, [can_match(y, x, neighbor, grid) for neighbor in ((-1, 0), (0, -1), (0, 1), (1, 0))])
-
-def try_fill_space(y, x):
-    if not grid[y][x] == ".":
-        return False
-    walls = get_candidates(y, x, grid)
-    assert len(walls) > 0
-    if len(walls) == 1:
-        grid[y][x] = walls.pop()
+def update_neighbors(y, x):
+    for neighbor in tuple(neighbors[y][x]):
+        y1, x1 = y+neighbor[0], x+neighbor[1]
+        if y1 < 0 or y1 >= y_size or x1 < 0 or x1 >= x_size or grid[y1][x1] == "#" or grid[y1][x1] in doesnt_connect[neighbor]:
+            neighbors[y][x].remove(neighbor)
+    base_cases = []
+    for neighbor in ((-1, 0), (0, -1), (0, 1), (1, 0)):
+        y1, x1 = y+neighbor[0], x+neighbor[1]
+        if y_size > y1 >= 0 and x_size > x1 >= 0 and grid[y1][x1] in connects[neighbor]:
+            base_cases.append(neighbor)
+    if len(base_cases) == 2:
+        grid[y][x] = reduce(lambda a, b: a&b, [if_this_connects_this_could_be[case] for case in base_cases]).pop()
+        return True
+    for neighbor in ((-1, 0), (0, -1), (0, 1), (1, 0)):
+        y1, x1 = y+neighbor[0], x+neighbor[1]
+        if y_size > y1 >= 0 and x_size > x1 >= 0 and grid[y1][x1] in connects[neighbor]:
+            end = recursive_find_end(y1, x1, {(y, x)})
+            for j in [((y+y2, x+x2), (y2, x2)) for y2, x2 in neighbors[y][x]]:
+                if j[0] == end:
+                    neighbors[y][x].remove(j[1])
+    if len(neighbors[y][x]) == 2:
+        grid[y][x] = reduce(lambda a, b: a&b, [if_this_connects_this_could_be[neighbor] for neighbor in neighbors[y][x]]).pop()
         return True
     return False
 
@@ -108,49 +123,9 @@ while changing:
     changing = False
     for y in range(y_size):
         for x in range(x_size):
-            if try_fill_space(y, x):
-                changing = True
-
-obstructions = 0
-for y in range(y_size):
-    for x in range(x_size):
-        if grid[y][x] == "#":
-            obstructions += 1
-
-target_len = (x_size*y_size)-obstructions
-
-def recursive_dfs(y, x, target_y, target_x, visited, current_grid, default_candidates):
-    visited.add((y, x))
-    if y == target_y and x == target_x:
-        if len(visited) == target_len:
-            return current_grid
-        return None
-    if current_grid[y][x] == "#":
-        return None
-    elif current_grid[y][x] == ".":
-        candidates = default_candidates
-    else:
-        if not current_grid[y][x] in default_candidates: return None
-        candidates = {current_grid[y][x]}
-    for candidate in candidates:
-        current_grid[y][x] = candidate
-        for place in places_to_go[candidate]:
-            y1, x1 = y+place[0], x+place[1]
-            if y1 < 0 or y1 >= y_size or x1 < 0 or x1 >= x_size: continue
-            if (y1, x1) in visited: continue
-            solution = recursive_dfs(y1, x1, target_y, target_x, deepcopy(visited), deepcopy(current_grid),
-                                      connects[place])
-            if solution:
-                return solution
-    return None
-
-pp(grid)
-
-assert grid[0][0] not in (".", "#")
-assert grid[0][1] not in (".", "#")
-grid = recursive_dfs(0, 0, 0, 1, set(), grid, [grid[0][0]])
-
-pp(grid)
+            if grid[y][x] == ".":
+                if update_neighbors(y, x):
+                    changing = True
 
 for y in range(y_size):
     for x in range(x_size):
