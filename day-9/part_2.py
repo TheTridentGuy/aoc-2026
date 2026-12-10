@@ -75,11 +75,10 @@ def recursive_find_end(y, x, visited):
     if grid[y][x] == ".":
         return y, x
     visited.add((y, x))
-    places = directions_we_can_go[grid[y][x]]
-    for place in places:
-        if not (y+place[0], x+place[1]) in visited:
-            next_y, next_x = y+place[0], x+place[1]
-    return recursive_find_end(next_y, next_x, visited)
+    directions = directions_we_can_go[grid[y][x]]
+    for direction in directions:
+        if not (y + direction[0], x + direction[1]) in visited:
+            return recursive_find_end(y+direction[0], x+direction[1], visited)
 
 def update_directions(y, x):
     for direction in tuple(directions_narrowed[y][x]):
