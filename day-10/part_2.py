@@ -46,13 +46,20 @@ def apply_move(robot_positions, move, rows):
 def cost(robot_positions, solved_state, rows):
     return sum([bfs_path(robot_positions[j][0], robot_positions[j][1], solved_state[j][0], solved_state[j][1], rows) for j in range(len(robot_positions))])
 
-def best_move(robot_positions, solved_state, rows, lookahead=0):
+def best_move(robot_positions, solved_state, rows, lookahead=0, visited=set()):
     best_cost = float("inf")
     best_move_ = None
     for move in ((-1, 0), (0, -1), (0, 1), (1, 0)):
-        move_cost = cost(apply_move(robot_positions[::], move, rows), solved_state, rows)
-        if lookahead >= 1:
-            move_cost = move_cost + best_move(apply_move(robot_positions[::], move, rows), solved_state, rows, lookahead-1)[1]
+        new_state = apply_move(robot_positions[::], move, rows)
+        str_new_state = str(new_state)
+        if str_new_state in visited:
+            move_cost = float("inf")
+        elif lookahead >= 1:
+            new_visited = visited.copy()
+            new_visited.add(str_new_state)
+            move_cost = cost(new_state, solved_state, rows) + best_move(new_state, solved_state, rows, lookahead-1, new_visited)[1]
+        else:
+            move_cost = cost(new_state, solved_state, rows)
         if move_cost < best_cost:
             best_cost = move_cost
             best_move_ = move
@@ -65,11 +72,11 @@ def solve_map(rows, lookahead=0):
     robot_positions = [[y, x] for x in range(x_size) for y in range(y_size) if rows[y][x] == "@"]
     solved_state = [[y, x] for x in range(x_size) for y in range(y_size) if rows[y][x] == "S"]
     sequence = []
-    visited = set()
     while not robot_positions == solved_state:
         best_move_, _ = best_move(robot_positions, solved_state, rows, lookahead)
         sequence.append(best_move_)
         robot_positions = apply_move(robot_positions, best_move_, rows)
+        print(robot_positions)
     return len(sequence)
 
 r += prod([solve_map(rows, 6) for rows in maps])
