@@ -9,25 +9,7 @@ TEST_INPUT = """###################
 #...#.#.#.#.#.#...#
 #.#####.#.#.#.#.#.#
 #....S#...#S#...#S#
-###################
-
-#########################
-#@..#.#@....#@..#.#@....#
-#.###.#.#####.#.#.#####.#
-#.....#.#...#.#.#.#.#...#
-#####.#.#.###.###.#.#.###
-#....S#....S#....S#....S#
-#########################
-
-#########################
-#@..#...#@....#.#@......#
-#.#.#.#.#.#####.#.#.#####
-#.#...#.#.#.....#.#.....#
-#.#######.#.###.#.#####.#
-#...#...#.#...#.#.#...#.#
-#.#.#.###.###.#.#.###.#.#
-#.#....S#.....#S#...#..S#
-#########################"""
+###################"""
 
 with open("input.txt", "r") as f:
     FULL_INPUT = f.read()
@@ -68,10 +50,9 @@ def best_move(robot_positions, solved_state, rows, lookahead=0):
     best_cost = float("inf")
     best_move_ = None
     for move in ((-1, 0), (0, -1), (0, 1), (1, 0)):
-        if lookahead <= 0:
-            move_cost = cost(apply_move(robot_positions[::], move, rows), solved_state, rows)
-        else:
-            _, move_cost = best_move(apply_move(robot_positions[::], move, rows), solved_state, rows, lookahead-1)
+        move_cost = cost(apply_move(robot_positions[::], move, rows), solved_state, rows)
+        if lookahead >= 1:
+            move_cost = move_cost + best_move(apply_move(robot_positions[::], move, rows), solved_state, rows, lookahead-1)[1]
         if move_cost < best_cost:
             best_cost = move_cost
             best_move_ = move
@@ -84,13 +65,14 @@ def solve_map(rows, lookahead=0):
     robot_positions = [[y, x] for x in range(x_size) for y in range(y_size) if rows[y][x] == "@"]
     solved_state = [[y, x] for x in range(x_size) for y in range(y_size) if rows[y][x] == "S"]
     sequence = []
+    visited = set()
     while not robot_positions == solved_state:
         best_move_, _ = best_move(robot_positions, solved_state, rows, lookahead)
         sequence.append(best_move_)
         robot_positions = apply_move(robot_positions, best_move_, rows)
     return len(sequence)
 
-r += prod([solve_map(rows) for rows in maps])
+r += prod([solve_map(rows, 6) for rows in maps])
 
 ##############
 # CODE ABOVE #
