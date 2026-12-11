@@ -48,14 +48,9 @@ def apply_move(robot_positions, move, rows):
 def cost(robot_positions, rows):
     return sum([rows[y][x] for y, x in robot_positions])
 
-def optimized_neighbours(robot_positions, rows):
-    moves = []
+def neighbours(robot_positions, rows):
     for y, x in ((-1, 0), (0, -1), (0, 1), (1, 0)):
-        new_robot_positions = apply_move(robot_positions, (y, x), rows)
-        moves.append((y, x, cost(new_robot_positions, rows), new_robot_positions))
-    moves.sort(key=lambda x: x[2])
-    for move in moves:
-        yield move[3]
+        yield apply_move(robot_positions, (y, x), rows)
 
 def solve_map(rows, lookahead=0):
     rows = [list(line) for line in rows]
@@ -72,7 +67,7 @@ def solve_map(rows, lookahead=0):
         u_robot_positions = queue.popleft()
         if u_robot_positions == solved_state:
             return dist[u_robot_positions]
-        for v_robot_positions in optimized_neighbours(u_robot_positions, rows):
+        for v_robot_positions in neighbours(u_robot_positions, rows):
             alt = dist[u_robot_positions] + 1
             if alt < dist[v_robot_positions]:
                 dist[v_robot_positions] = alt
