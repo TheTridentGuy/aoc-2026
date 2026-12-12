@@ -24,41 +24,73 @@ i = FULL_INPUT
 # CODE BELOW #
 ##############
 
-acc = 2026
-i = i.split("\n")
+i = [j.split(" ")[2:] for j in i.split("\n")]
+i_len = len(i)
 
-r = 2026
-def compile_to_c(line):
-    global r
-    line = line.split(" ")[2:]
-    if len(line) > 3:
-        return f"""if({line[4]} {line[5]} {line[6]}){{
-    acc = {line[0]} {line[1]} {line[2]};
-}}"""
+def constant_term(line):
+    multiplier = 1 if line[1] == "-" else -1
+    if line[0] == "acc":
+        return multiplier * int(line[2])
     else:
-        return f"acc = {line[0]} {line[1]} {line[2]};"
+        return multiplier * int(line[0])
 
-for j in range(len(i)):
-    i[j] = compile_to_c(i[j])
+def merge_range_and_condition(range, condition):
+    if condition[0] == "acc" and condition[1] == "<":
+        condition_int = int(condition[2])
+        return (range[0], min(range[1], condition_int)) if range[0] < condition_int else None
+    elif condition[0] == "acc" and condition[1] == ">":
+        condition_int = int(condition[2])
+        return (max(range[0], condition_int), range[1]) if range[1] > condition_int else None
+    elif condition[2] == "acc" and condition[1] == "<":
+        condition_int = int(condition[0])
+        return (range[0], min(range[1], condition_int)) if range[0] < condition_int else None
+    elif condition[2] == "acc" and condition[1] == ">":
+        condition_int = int(condition[0])
+        return (max(range[0], condition_int), range[1]) if range[1] > condition_int else None
+    else:
+        assert False
 
-with open("output.c", "w") as f:
-    f.write(f"""#include <stdio.h>
+def purge_ranges(ranges):
+    ranges.sort()
+    new_ranges = []
+    start = ranges[0][0]
+    end = ranges[0][1]
+    for range in ranges:
+        if range[0] >= end:
+            new_ranges.append((start, end))
+            start = range[0]
+            end = range[1]
+        elif range[1] > end:
+            end = range[1]
+    new_ranges.append((start, end))
+    return new_ranges
 
-bool try_acc(long acc){{
-{" ".join(i)}
-return acc == 2026;
-}}
+# ranges[n][0] < x < ranges[n][1]
+ranges = [(2025, 2027)]
 
-int main() {{
-    int found = 0;
-    for(long i = -5000000000000; i < 5000000000000; i++){{
-        if(try_acc(i)){{
-            found++;
-        }}
-    }}
-    printf("%d\\n", found);
-}}
-""")
+while i:
+    print(len(i))
+    line = i.pop()
+    if len(line) == 3:
+        c = constant_term(line)
+        ranges = [(range[0]+c, range[1]+c) for range in ranges]
+    elif len(line) == 7:
+        new_ranges = []
+        for range in map(lambda x: merge_range_and_condition(x, line[4:]), ranges):
+            if range:
+                new_ranges.append(range)
+        c = constant_term(line)
+        ranges = [(range[0]+c, range[1]+c) for range in ranges]
+        ranges.extend(new_ranges)
+        ranges = purge_ranges(ranges)
+    else:
+        assert False
+
+ranges = purge_ranges(ranges)
+for range in ranges:
+    r + range[1] - (range[0] + 1)
+
+print(ranges)
 
 ##############
 # CODE ABOVE #
